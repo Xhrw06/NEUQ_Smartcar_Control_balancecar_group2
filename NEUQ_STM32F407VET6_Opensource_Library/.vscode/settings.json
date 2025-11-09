@@ -1,0 +1,14 @@
+{
+    "files.associations": {
+        "*.c": "c",
+        "neuq_lib_include.h": "c",
+        "stm32f4xx_hal.h": "c",
+        "neuq_lcd200.h": "c",
+        "neuq_uart.h": "c",
+        "neuq_pit.h": "c",
+        "neuq_delay.h": "c",
+        "neuq_soft_iic.h": "c",
+        "neuq_gpio.h": "c",
+        "neuq_ov5640.h": "c"
+    }
+}
