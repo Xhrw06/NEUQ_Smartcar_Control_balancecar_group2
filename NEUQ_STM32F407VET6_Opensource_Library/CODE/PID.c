@@ -5,6 +5,7 @@
 PID_t L_SPEED;
 PID_t R_SPEED;
 PID_t StandAnglePID;
+PID_t StandSpeedPID;
 /**
   * @brief  初始化PID控制器
   * @param  pid: PID结构体指针

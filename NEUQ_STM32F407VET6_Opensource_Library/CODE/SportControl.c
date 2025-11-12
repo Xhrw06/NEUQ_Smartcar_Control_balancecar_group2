@@ -37,17 +37,29 @@ void R_SpeedControl(float Target,float average)//安全Target为0~1000
     PID_Increment_Calculate(&R_SPEED);
 }
 
-//1环，控制角度直立
+//0环，控制角度直立
 void StandAngleControl(float Target,float Actual)
 {  
-    StandAnglePID.Kp = 0;
+    StandAnglePID.Kp = 300;
     StandAnglePID.Ki = 0;
-    StandAnglePID.Kd = 0;
-    StandAnglePID.OutMax = 0;
-    StandAnglePID.OutMin = 0;
-    StandAnglePID.Target = 0;
-    StandAnglePID.Actual = 0;
+    StandAnglePID.Kd = 40;
+    StandAnglePID.OutMax = 10000;
+    StandAnglePID.OutMin = -10000;
+    StandAnglePID.Target = Target;
+    StandAnglePID.Actual = Actual;
     PID_Increment_Calculate(&StandAnglePID);
+}
+//速度环PID
+void StandSpeedControl(float Target,float Actual)
+{    
+    StandSpeedPID.Kp = 0.1;
+    StandSpeedPID.Ki = 0;
+    StandSpeedPID.Kd = 0;
+    StandSpeedPID.OutMax = 15;
+    StandSpeedPID.OutMin = -15;
+    StandSpeedPID.Target = Target;
+    StandSpeedPID.Actual = Actual;
+    PID_Increment_Calculate(&StandSpeedPID);
 }
 void PIT_PIDService(void)
 {
@@ -58,12 +70,16 @@ void PIT_PIDService(void)
     l_speed_temp = 100 * (-NEUQ_Encoder_Read(L_motor_encoder_TIM));
     r_speed_temp = 100 * (NEUQ_Encoder_Read(R_motor_encoder_TIM));
     NEUQ_Encoder_Clear(L_motor_encoder_TIM);
-    NEUQ_Encoder_Clear(R_motor_encoder_TIM);
+    NEUQ_Encoder_Clear(R_motor_encoder_TIM);`
     average_speed = (l_speed_temp + r_speed_temp) / 2;
-    L_SpeedControl(Targetspeed,average_speed);//对左右平均速度PID
-    R_SpeedControl(Targetspeed,average_speed);//对左右平均速度PID
-    Motor_Set_L(-L_SPEED.Out);
-    Motor_Set_R(-R_SPEED.Out);
+    StandSpeedControl(0,average_speed);
+    StandAngleControl(StandSpeedPID.Out,Attitude.pitch);
+    // L_SpeedControl(StandAnglePID.Out,average_speed);//对左右平均速度PID
+    // R_SpeedControl(StandAnglePID.Out,average_speed);//对左右平均速度PID
+    // Motor_Set_L(-L_SPEED.Out);
+    // Motor_Set_R(-R_SPEED.Out);
+    Motor_Set_L(-StandAnglePID.Out);
+    Motor_Set_R(-StandAnglePID.Out);
 }
 
 

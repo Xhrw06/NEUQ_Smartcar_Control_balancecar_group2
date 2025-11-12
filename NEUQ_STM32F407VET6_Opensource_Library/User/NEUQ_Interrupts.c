@@ -42,14 +42,6 @@ void NEUQ_PIT_1_CALLBACK(void){
         Print_Attitude();
     }
     PIT_PIDService();
-
-
-
-
-
-
-
-    
 }
 void NEUQ_PIT_2_CALLBACK(void){
     IMUCalculateData();
