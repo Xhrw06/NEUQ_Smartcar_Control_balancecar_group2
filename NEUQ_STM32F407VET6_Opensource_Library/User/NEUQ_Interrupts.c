@@ -34,10 +34,27 @@
 
 // **************************** PIT中断函数 ****************************
 void NEUQ_PIT_1_CALLBACK(void){
+    static uint8_t PITcount1;
+    PITcount1++;
+    if (PITcount1 >= 99)
+    {
+        PITcount1 = 0;
+        Print_Attitude();
+    }
+    PIT_PIDService();
+
+
+
+
+
+
+
     
 }
 void NEUQ_PIT_2_CALLBACK(void){
-
+    IMUCalculateData();
+    pit1_callback1();
+    pit1_callback2();
 }
 // **************************** PIT中断函数 ****************************
 

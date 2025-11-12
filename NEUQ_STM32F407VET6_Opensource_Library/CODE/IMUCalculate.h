@@ -8,9 +8,17 @@ typedef struct {
     float gy_translationDeg;
     float gz_translationDeg;
 } IMUTransferedData;
-
+typedef struct {
+    float roll;
+    float pitch;
+    float yaw;
+} Attitude_t;
 extern IMUTransferedData IMUTransData;
-
+extern Attitude_t Attitude;
 void GetIMUdata(void);
 void IMUCalculateData(void);
+void Attitude_Init(void);
+void Print_Attitude(void);
+void Set_Sample_Time(float sample_time);
+void Get_Attitude(float *roll, float *pitch, float *yaw);
 #endif

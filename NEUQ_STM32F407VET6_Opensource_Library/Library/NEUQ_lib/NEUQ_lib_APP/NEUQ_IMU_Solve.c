@@ -39,7 +39,7 @@
 #include <stdbool.h>
 #include <math.h>
 
-anglespeed_struct yaw_anglespeed ;
+anglespeed_struct yaw_anglespeed;
 float yaw_anglespeed_offset = 0;
 float alpha = 0.2f;
 

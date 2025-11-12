@@ -36,12 +36,38 @@ void User_Main(void){
     NEUQ_Debug_init();// 初始化默认调试串口
     NEUQ_Delay_init();//延迟初始化函数
     // 此处编写用户代码 例如外设初始化代码等
-
-
+    uint8_t mpu_init_state = NEUQ_MPU6050_init();
+    if (mpu_init_state == 0) {
+        printf("MPU6050InitFail!\r\n");
+        while(1); // 初始化失败则停机
+    }
+    printf("MPU6050InitSuccess!\r\n");
+    Attitude_Init();
+    Set_Sample_Time(0.01);
+    printf("IMU Attitude Solution Start...\r\n");
+    // printf("正在进行陀螺仪零偏校准，请保持传感器静止...\r\n");
+    // mpu_solve_zero();
+    // printf("校准完成!偏差：%f\r\n",yaw_anglespeed_offset);
+    Motor_Init();
+    printf("屏幕按键初始化/...\r\n");
+    NEUQ_LCD200_init();
+    Key_Init();
+    Create_Menu();
+    printf("按键屏幕初始化完成！\r\n");
+    
+    PID_Init(&L_SPEED);
+    PID_Init(&R_SPEED);
+    PID_Init(&StandAnglePID);
+    
+    NEUQ_PIT_init_ms(PIT_CH1,5);
+    NEUQ_PIT_init_ms(PIT_CH2,10);
+    printf("Init Finish.\r\n");//初始化成功输出
+    Motor_start();
+    printf("Motor Start.\r\n");
     // 此处编写用户代码 例如外设初始化代码等
     while(1){
         // 此处编写需要循环执行的代码
-
+        Display_Menu();
         // 此处编写需要循环执行的代码
     }
 }

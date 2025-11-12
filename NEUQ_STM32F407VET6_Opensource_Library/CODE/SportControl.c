@@ -13,10 +13,10 @@
 #define L_motor_encoder_CHB (Encoder_TIM3_PhaseB_PA7)
 
 //Outmax Outmin要根据实际稳定的最大加速度调试
-//最内环，直接控制速度
+//0环，直接控制速度和角度
 void L_SpeedControl(float Target,float average)//安全Target为0~1000
 {
-    L_SPEED.Kp = 6;
+    L_SPEED.Kp = 0;
     L_SPEED.Ki = 0.2;
     L_SPEED.Kd = 0;
     L_SPEED.OutMax = 10000;
@@ -27,8 +27,7 @@ void L_SpeedControl(float Target,float average)//安全Target为0~1000
 }
 void R_SpeedControl(float Target,float average)//安全Target为0~1000
 {
-    
-    R_SPEED.Kp = 6;
+    R_SPEED.Kp = 0;
     R_SPEED.Ki = 0.2;
     R_SPEED.Kd = 0;
     R_SPEED.OutMax = 10000;
@@ -38,37 +37,33 @@ void R_SpeedControl(float Target,float average)//安全Target为0~1000
     PID_Increment_Calculate(&R_SPEED);
 }
 
-//转向控制
-void DifferentialControl(float Target)//外环差速控制
-{
-    Differential_PID.Kp = 10;
-    Differential_PID.Ki = 0;
-    Differential_PID.Kd = 0;
-    Differential_PID.OutMax = 127;
-    Differential_PID.OutMin = -127;
-    Differential_PID.Actual = 0;//还没有经过数据处理
-    Differential_PID.Target = Target;
-    PID_Increment_Calculate(&Differential_PID);                                                        
+//1环，控制角度直立
+void StandAngleControl(float Target,float Actual)
+{  
+    StandAnglePID.Kp = 0;
+    StandAnglePID.Ki = 0;
+    StandAnglePID.Kd = 0;
+    StandAnglePID.OutMax = 0;
+    StandAnglePID.OutMin = 0;
+    StandAnglePID.Target = 0;
+    StandAnglePID.Actual = 0;
+    PID_Increment_Calculate(&StandAnglePID);
 }
-
-void AngleRate_Control(float Target)//角速度控制
-{
-    AngleRate_PID.Kp = 50;
-    AngleRate_PID.Ki = 1;
-    AngleRate_PID.Kd = 0;
-    AngleRate_PID.OutMax = 1000;
-    AngleRate_PID.OutMin = -1000;
-    float z;
-    z = LowPass(0.8,IMUTransData.gz_translationDeg) - 0.673;//实际调整的稳态偏差
-    AngleRate_PID.Actual = z;//由陀螺仪输出
-    AngleRate_PID.Target = Differential_PID.Out;
-    PID_Increment_Calculate(&AngleRate_PID);
-}
-
 void PIT_PIDService(void)
 {
-    Motor_Set_L(/*L_SPEED.Out*/ - AngleRate_PID.Out + 100);
-    Motor_Set_R(/*R_SPEED.Out*/ + AngleRate_PID.Out + 100);
+    //平均速度控制器
+    //取速度平均值
+    static float Targetspeed = 0;
+    float l_speed_temp,r_speed_temp,average_speed;
+    l_speed_temp = 100 * (-NEUQ_Encoder_Read(L_motor_encoder_TIM));
+    r_speed_temp = 100 * (NEUQ_Encoder_Read(R_motor_encoder_TIM));
+    NEUQ_Encoder_Clear(L_motor_encoder_TIM);
+    NEUQ_Encoder_Clear(R_motor_encoder_TIM);
+    average_speed = (l_speed_temp + r_speed_temp) / 2;
+    L_SpeedControl(Targetspeed,average_speed);//对左右平均速度PID
+    R_SpeedControl(Targetspeed,average_speed);//对左右平均速度PID
+    Motor_Set_L(-L_SPEED.Out);
+    Motor_Set_R(-R_SPEED.Out);
 }
 
 

@@ -22,12 +22,12 @@
     特殊说明：电机初始默认正转，驱车前进*/
 void Motor_Init(void)
 {
-    NEUQ_GPIO_init(L_motor_EN,GPIO_Mode_Output_PushPull,GPIO_High);//初始化L方向引脚 
+    NEUQ_GPIO_init(L_motor_EN,GPIO_Mode_Output_PushPull,GPIO_High);//初始化L方向引脚
     NEUQ_GPIO_init(R_motor_EN,GPIO_Mode_Output_PushPull,GPIO_Low);//初始化R方向引脚
     NEUQ_Encoder_init(L_motor_encoder_TIM,L_motor_encoder_CHA,L_motor_encoder_CHB);//初始化编码器
     NEUQ_Encoder_init(R_motor_encoder_TIM,R_motor_encoder_CHA,R_motor_encoder_CHB);//初始化编码器
     NEUQ_Encoder_Clear(L_motor_encoder_TIM);
-    NEUQ_Encoder_Clear(R_motor_encoder_TIM);                                         
+    NEUQ_Encoder_Clear(R_motor_encoder_TIM);                                      
     NEUQ_PWM_init(L_motor_pwm,4000,0);//初始化电机输出占空比0%
     NEUQ_PWM_init(R_motor_pwm,4000,0);//初始化电机输出
 }

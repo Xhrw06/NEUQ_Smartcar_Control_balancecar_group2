@@ -2,10 +2,9 @@
 
 #include <math.h>
 #define DeadBand_1 (float)5.0 //速度死区宽度
-PID_t L_SPEED;//第三环左轮速度PID
-PID_t R_SPEED;//第三环右轮速度PID
-PID_t Differential_PID;//差速PID
-PID_t AngleRate_PID;//角速度PID
+PID_t L_SPEED;
+PID_t R_SPEED;
+PID_t StandAnglePID;
 /**
   * @brief  初始化PID控制器
   * @param  pid: PID结构体指针
