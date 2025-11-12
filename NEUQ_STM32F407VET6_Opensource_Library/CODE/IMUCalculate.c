@@ -13,7 +13,7 @@ void GetIMUdata(void)//在kalmanftter_updata中调用
     IMUTransData.gz_translationDeg = MPU6050_gyro_transition(mpu6050_gyro_z);
 }
 
-
+//对姿态进行解算
 void IMUCalculateData(void)
 {
     GetIMUdata();

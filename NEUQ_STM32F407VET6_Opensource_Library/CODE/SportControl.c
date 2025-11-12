@@ -46,7 +46,7 @@ void DifferentialControl(float Target)//外环差速控制
     Differential_PID.Kd = 0;
     Differential_PID.OutMax = 127;
     Differential_PID.OutMin = -127;
-    Differential_PID.Actual = ImgData.steer_angle;//还没有经过数据处理
+    Differential_PID.Actual = 0;//还没有经过数据处理
     Differential_PID.Target = Target;
     PID_Increment_Calculate(&Differential_PID);                                                        
 }
@@ -67,42 +67,8 @@ void AngleRate_Control(float Target)//角速度控制
 
 void PIT_PIDService(void)
 {
-    //数据处理
-    // SpeedProcess(&ImgData);
-
-    //平均速度控制器
-    //取速度平均值
-    float l_speed_temp,r_speed_temp,average_speed;
-    l_speed_temp = 100 * (-NEUQ_Encoder_Read(L_motor_encoder_TIM));
-    r_speed_temp = 100 * (NEUQ_Encoder_Read(R_motor_encoder_TIM));
-    NEUQ_Encoder_Clear(L_motor_encoder_TIM);
-    NEUQ_Encoder_Clear(R_motor_encoder_TIM);
-    average_speed = (l_speed_temp + r_speed_temp) / 2;
-    L_SpeedControl(ProcessedData.AvangeSpeed,average_speed);//对左右平均速度PID
-    R_SpeedControl(ProcessedData.AvangeSpeed,average_speed);//对左右平均速度PID
-
-    //差速PD控制器
-    // DifferentialControl(ImgData.steer_angle);
-    DifferentialControl(0.f);
-    //角速度控制器PI
-    AngleRate_Control(Differential_PID.Out);
-    // AngleRate_Control(0);
-    
-    //最终输出
-    Motor_Set_L(/*L_SPEED.Out*/ - AngleRate_PID.Out);
-    Motor_Set_R(/*R_SPEED.Out*/ + AngleRate_PID.Out);
+    Motor_Set_L(/*L_SPEED.Out*/ - AngleRate_PID.Out + 100);
+    Motor_Set_R(/*R_SPEED.Out*/ + AngleRate_PID.Out + 100);
 }
 
-ProcessedData_t ProcessedData;
-//回传数据处理,实际应传入ImgData
-void SpeedProcess(Car_Data *cdata)
-{
-    
-    //速度控制计算
-    //直线加速,目标最大速度为300,设定最大探测距离为4000mm
-    if (cdata->flag_state == On_Straightroad)
-    {
-        ProcessedData.AvangeSpeed = 300.f - (4000 - cdata->L_Length) * 0.05;
-    }
 
-}

@@ -1,0 +1,115 @@
+version: "4.1"
+name: NEUQ_STM32F407VET6_Opensource_Library
+type: ARM
+deviceName: null
+packDir: null
+srcDirs:
+  - ../Library
+  - ../User
+  - ../CODE
+virtualFolder:
+  name: <virtual_root>
+  files:
+    - path: startup_stm32f407xx.s
+  folders: []
+dependenceList: []
+outDir: build
+miscInfo:
+  uid: 25815ff9aeb9424eb05ec698b50c7bb4
+targets:
+  NEUQ_STM32F407VET6_Opensource_Library:
+    cppPreprocessAttrs:
+      defineList:
+        - USE_HAL_DRIVER
+        - STM32F407xx
+      incList:
+        - ../Library/HAL_lib/Core/Inc
+        - ../Library/HAL_lib/STM32F4xx_HAL_Driver/Inc
+        - ../Library/HAL_lib/STM32F4xx_HAL_Driver/Inc/Legacy
+        - ../User
+        - ../Library/NEUQ_lib
+        - ../Library/NEUQ_lib/NEUQ_lib_Driver
+        - ../Library/NEUQ_lib/NEUQ_lib_Debug
+        - ../Library/NEUQ_lib/NEUQ_lib_Device
+        - ../CODE
+        - ../Library/NEUQ_lib/NEUQ_lib_APP
+      libList: []
+    excludeList:
+      - ../Library/HAL_lib/CMSIS/DSP
+      - ../Library/HAL_lib/CMSIS/DAP
+      - ../Library/HAL_lib/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_msp_template.c
+      - ../Library/HAL_lib/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_timebase_rtc_alarm_template.c
+      - ../Library/HAL_lib/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_timebase_rtc_wakeup_template.c
+      - ../Library/HAL_lib/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_timebase_tim_template.c
+      - ../Library/HAL_lib/CMSIS
+      - ../Library/HAL_lib/Core/Src/startup_stm32f407xx.s
+    toolchain: AC5
+    toolchainConfigMap:
+      AC5:
+        archExtensions: ""
+        cpuType: Cortex-M4
+        floatingPointHardware: single
+        options:
+          version: 4
+          afterBuildTasks: []
+          asm-compiler: {}
+          beforeBuildTasks: []
+          c/cpp-compiler:
+            CXX_FLAGS: --diag_suppress=1 --diag_suppress=1295
+            C_FLAGS: --diag_suppress=1 --diag_suppress=1295
+            c99-mode: true
+            one-elf-section-per-function: true
+            optimization: level-3
+            warnings: all-warnings
+          global:
+            output-debug-info: enable
+            use-microLIB: true
+          linker:
+            output-format: elf
+        scatterFilePath: <YOUR_SCATTER_FILE>.sct
+        storageLayout:
+          RAM:
+            - id: 1
+              isChecked: true
+              mem:
+                size: "0x1FFFF"
+                startAddr: "0x20000000"
+              noInit: false
+              tag: IRAM
+          ROM:
+            - id: 1
+              isChecked: true
+              isStartup: true
+              mem:
+                size: "0x70000"
+                startAddr: "0x08000000"
+              tag: IROM
+            - id: 2
+              isChecked: true
+              isStartup: false
+              mem:
+                size: "0xFFFF"
+                startAddr: "0x08070000"
+              tag: IROM
+        useCustomScatterFile: false
+    uploadConfigMap:
+      JLink:
+        baseAddr: ""
+        bin: ""
+        cpuInfo:
+          cpuName: "null"
+          vendor: "null"
+        otherCmds: ""
+        proType: 1
+        speed: 8000
+      STLink:
+        address: "0x08000000"
+        bin: ""
+        elFile: None
+        optionBytes: .eide/neuq_stm32f407vet6_opensource_library.st.option.bytes.ini
+        otherCmds: ""
+        proType: SWD
+        resetMode: default
+        runAfterProgram: true
+        speed: 4000
+    uploader: STLink

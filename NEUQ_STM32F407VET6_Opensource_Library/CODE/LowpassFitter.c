@@ -1,4 +1,5 @@
 #include "NEUQ_lib_include.h"
+//低通滤波器
 //k:滤波强度，0~1
 float LowPass(float k,float Data_Now)
 {
