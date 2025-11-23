@@ -40,40 +40,64 @@ void R_SpeedControl(float Target,float average)//安全Target为0~1000
 //0环，控制角度直立
 void StandAngleControl(float Target,float Actual)
 {  
-    StandAnglePID.Kp = 300;
-    StandAnglePID.Ki = 0;
-    StandAnglePID.Kd = 40;
+    StandAnglePID.Kp = 250;
+    StandAnglePID.Ki = 4;
+    StandAnglePID.Kd = 1;
     StandAnglePID.OutMax = 10000;
     StandAnglePID.OutMin = -10000;
     StandAnglePID.Target = Target;
-    StandAnglePID.Actual = Actual;
+    StandAnglePID.Actual = Actual;  
     PID_Increment_Calculate(&StandAnglePID);
 }
 //速度环PID
 void StandSpeedControl(float Target,float Actual)
 {    
-    StandSpeedPID.Kp = 0.1;
-    StandSpeedPID.Ki = 0;
-    StandSpeedPID.Kd = 0;
+    StandSpeedPID.Kp = 0.02;
+    StandSpeedPID.Ki = 0.00;
+    StandSpeedPID.Kd = 0.02;
     StandSpeedPID.OutMax = 15;
     StandSpeedPID.OutMin = -15;
     StandSpeedPID.Target = Target;
     StandSpeedPID.Actual = Actual;
     PID_Increment_Calculate(&StandSpeedPID);
 }
+//位置环PID
+void StandPlaceControl(float Target,float Actual)
+{
+    StandPlacePID.Kp = 0.03;
+    StandPlacePID.Ki = 0.01;
+    StandPlacePID.Kd = 0;
+    StandPlacePID.OutMax = 0;
+    StandPlacePID.OutMin = 0;
+    StandPlacePID.Target = Target;
+    StandPlacePID.Actual = Actual;
+    PID_Increment_Calculate(&StandPlacePID);
+}
+
+//每转一圈计数器计数936.2个
+//将L_SPEED的每次测量值和R_SPEED的每次测量值引出到外部，独立计算速度/速度偏差
+float L_SPEEDCount_Pertick,R_SPEEDCount_Pertick;
+
 void PIT_PIDService(void)
 {
     //平均速度控制器
     //取速度平均值
     static float Targetspeed = 0;
-    float l_speed_temp,r_speed_temp,average_speed;
+    float l_speed_temp,r_speed_temp,average_speed,average_place;
     l_speed_temp = 100 * (-NEUQ_Encoder_Read(L_motor_encoder_TIM));
     r_speed_temp = 100 * (NEUQ_Encoder_Read(R_motor_encoder_TIM));
     NEUQ_Encoder_Clear(L_motor_encoder_TIM);
-    NEUQ_Encoder_Clear(R_motor_encoder_TIM);`
+    NEUQ_Encoder_Clear(R_motor_encoder_TIM);
     average_speed = (l_speed_temp + r_speed_temp) / 2;
-    StandSpeedControl(0,average_speed);
+    average_place += average_speed;
+    StandPlaceControl(0,average_place); 
+
+    // StandSpeedControl(0,average_speed);
+    StandSpeedControl(StandPlacePID.Out,average_speed);
+
     StandAngleControl(StandSpeedPID.Out,Attitude.pitch);
+    // StandAngleControl(0,Attitude.pitch);
+
     // L_SpeedControl(StandAnglePID.Out,average_speed);//对左右平均速度PID
     // R_SpeedControl(StandAnglePID.Out,average_speed);//对左右平均速度PID
     // Motor_Set_L(-L_SPEED.Out);

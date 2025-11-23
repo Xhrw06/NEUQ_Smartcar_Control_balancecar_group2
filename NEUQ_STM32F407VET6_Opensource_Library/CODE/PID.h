@@ -24,6 +24,7 @@ extern PID_t L_SPEED;//左轮速度PID
 extern PID_t R_SPEED;//右轮速度PID
 extern PID_t StandAnglePID;
 extern PID_t StandSpeedPID;
+extern PID_t StandPlacePID;
 void PID_Init(PID_t *pid);
 float PID_Increment_Calculate(PID_t *pid);
 void PID_Reset(PID_t *pid);
